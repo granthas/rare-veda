@@ -1616,6 +1616,7 @@
   /* the first visit to the front page or to All books: asked once (never over the reader or the slides) */
   function maybeAskInterests() {
     if (interests() || streamList().length < 2 || picker) return;
+    if (document.querySelector(".pk-home.pf, .pk-finder")) return;      // a large library opens on its search; the bar "See only the books you want" offers the choice
     if (!(isHome() || /\/books\.html$/.test(location.pathname))) return;
     if (sget("sessionStorage", KEY_OPEN) === "1" || document.documentElement.classList.contains("bjp-reading")) return;
     if (/[?&](find|cat|sub|q)=/.test(location.search)) return;
@@ -1685,7 +1686,10 @@
 
   window.addEventListener("online", onNet);
   window.addEventListener("offline", onNet);
-  window.bjpApp = { keep: keep, remove: remove, state: st, root: ROOT };
+  window.bjpApp = { keep: keep, remove: remove, state: st, root: ROOT,
+    // for the pages drawn from the catalogue (assets/finder.js)
+    scope: SEARCH_SCOPE, books: booksRec, mark: markStarted, cont: renderContinue, interests: activeInterests, foryou: renderForYou,
+    onInterests: function (f) { browseApply = f; } };
   watchUpdates();
   if (window.document$ && window.document$.subscribe) window.document$.subscribe(onPage);
   else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
